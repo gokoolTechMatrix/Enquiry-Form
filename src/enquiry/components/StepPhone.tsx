@@ -5,28 +5,33 @@ import {
   Typography, 
   TextField, 
   Button, 
+  CircularProgress, 
+  Chip, 
+  Grid, 
   FormControl, 
   InputLabel, 
-  Select, 
-  MenuItem,
-  Chip,
-  CircularProgress,
-  FormHelperText,
-  Grid
+  Select,
+  SelectChangeEvent,
+  MenuItem, 
+  FormHelperText
 } from '@mui/material';
 import { mockOtpService, type OtpRequestResponse, type OtpVerifyResponse } from '../services/mockOtp';
 import OtpInput from './OtpInput';
 
 interface StepPhoneProps {
   phone: string;
+  purposeOfEnquiry: string;
   onPhoneChange: (phone: string) => void;
+  onPurposeChange: (purpose: string) => void;
   onVerificationChange: (verified: boolean) => void;
   phoneVerified: boolean;
 }
 
 const StepPhone: React.FC<StepPhoneProps> = ({ 
-  phone, 
+  phone,
+  purposeOfEnquiry,
   onPhoneChange, 
+  onPurposeChange,
   onVerificationChange,
   phoneVerified
 }) => {
@@ -147,6 +152,48 @@ const StepPhone: React.FC<StepPhoneProps> = ({
       boxShadow: '0 6px 20px rgba(15,23,42,0.06)'
     }}>
       <CardContent>
+        {/* Purpose of Enquiry Section */}
+        <div style={{ 
+          padding: '20px',
+          borderRadius: '16px',
+          marginBottom: '24px'
+        }}>
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            marginBottom: '16px' 
+          }}>
+            <div style={{ 
+              width: '40px', 
+              height: '40px', 
+              borderRadius: '50%', 
+              background: 'linear-gradient(135deg, #6EA8FE33, #F7B2D933)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginRight: '12px'
+            }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM12 8C14.21 8 16 9.79 16 12V16C16 17.1 15.1 18 14 18H10C8.9 18 8 17.1 8 16V12C8 9.79 9.79 8 12 8ZM18 12V16C18 18.21 16.21 20 14 20H10C7.79 20 6 18.21 6 16V12C6 8.69 8.69 6 12 6C15.31 6 18 8.69 18 12Z" fill="#6EA8FE"/>
+                <path d="M20 12C20 16.42 16.42 20 12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12Z" stroke="#6EA8FE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <Typography variant="h6" gutterBottom style={{ fontWeight: 600, color: '#000000' }}>
+              Purpose of Enquiry
+            </Typography>
+          </div>
+          <TextField
+            fullWidth
+            label="Please describe your purpose for this enquiry"
+            variant="outlined"
+            multiline
+            rows={3}
+            value={purposeOfEnquiry}
+            onChange={(e) => onPurposeChange(e.target.value)}
+            placeholder="e.g., Seeking admission for my child in Grade 5, Interested in scholarship opportunities, etc."
+          />
+        </div>
+        
         <div style={{ 
           display: 'flex', 
           alignItems: 'center', 
@@ -180,13 +227,13 @@ const StepPhone: React.FC<StepPhoneProps> = ({
         
         {!phoneVerified ? (
           <>
-            <Grid container spacing={2} style={{ marginTop: '16px' }}>
+            <Grid container spacing={2} style={{ marginTop: '24px' }}>
               <Grid size={{ xs: 12, sm: 4 }}>
                 <FormControl fullWidth variant="outlined">
                   <InputLabel>Country</InputLabel>
                   <Select
                     value={countryCode}
-                    onChange={(e: any) => setCountryCode(e.target.value as string)}
+                    onChange={(e: SelectChangeEvent<string>) => setCountryCode(e.target.value as string)}
                     disabled={loading}
                   >
                     <MenuItem value="+91">🇮🇳 +91 (India)</MenuItem>
@@ -268,21 +315,16 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                 
                 <div style={{ marginTop: '16px', textAlign: 'center' }}>
                   <Button
-                    variant="contained"
+                    variant="outlined"
                     color="primary"
-                    onClick={() => handleVerifyOtp(otp)}
-                    disabled={loading || otp.length !== 6}
+                    onClick={handleRequestOtp}
+                    disabled={loading || cooldown > 0}
                     style={{ 
                       borderRadius: '16px',
-                      fontWeight: 600,
-                      minWidth: '120px'
+                      fontWeight: 600
                     }}
                   >
-                    {loading ? (
-                      <CircularProgress size={24} style={{ color: 'white' }} />
-                    ) : (
-                      'Verify OTP'
-                    )}
+                    Resend OTP
                   </Button>
                 </div>
               </div>
@@ -290,26 +332,31 @@ const StepPhone: React.FC<StepPhoneProps> = ({
           </>
         ) : (
           <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            padding: '16px', 
-            backgroundColor: '#f0f8ff', 
+            background: 'linear-gradient(135deg, #E8F5E9, #FFFFFF)',
+            padding: '20px',
             borderRadius: '16px',
-            marginTop: '16px',
-            border: '1px solid #6EA8FE'
+            border: '1px solid #C8E6C9',
+            textAlign: 'center'
           }}>
-            <Chip 
-              label="Phone Verified ✅" 
-              color="primary" 
-              style={{ 
-                marginRight: '16px',
-                backgroundColor: '#9BE7C4',
-                color: '#0F172A',
-                fontWeight: 600
-              }}
-            />
-            <Typography variant="body2">
-              {countryCode} {phoneNumber}
+            <div style={{ 
+              width: '50px', 
+              height: '50px', 
+              borderRadius: '50%', 
+              background: 'linear-gradient(135deg, #4CAF50, #81C784)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '16px'
+            }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5 13L9 17L19 7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <Typography variant="h6" style={{ fontWeight: 600, color: '#2E7D32' }}>
+              Phone Number Verified
+            </Typography>
+            <Typography variant="body2" color="textSecondary">
+              Your phone number has been successfully verified.
             </Typography>
           </div>
         )}

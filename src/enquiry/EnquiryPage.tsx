@@ -26,6 +26,7 @@ import { admissionEnquirySchema } from './validation/schema';
 // Define form data interface
 interface FormData {
   phone: string;
+  purposeOfEnquiry: string;
   firstName: string;
   middleName: string;
   lastName: string;
@@ -59,6 +60,7 @@ interface FormData {
 // Initial form data
 const initialFormData: FormData = {
   phone: '',
+  purposeOfEnquiry: '',
   firstName: '',
   middleName: '',
   lastName: '',
@@ -300,7 +302,7 @@ const EnquiryPage: React.FC<{}> = () => {
         style={{ 
           padding: '32px', 
           marginBottom: '32px',
-          background: 'linear-gradient(135deg, #A3D8FF22, #FFFFFF)',
+          background: 'linear-gradient(135deg, #90CAF9, #E3F2FD)',
           position: 'relative',
           overflow: 'hidden',
           borderRadius: '20px',
@@ -323,7 +325,7 @@ const EnquiryPage: React.FC<{}> = () => {
               Admission Enquiry
             </Typography>
             <Typography variant="subtitle1" color="textSecondary">
-              Fill your basic details to get exam updates
+              Fill in your basic details
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }} style={{ textAlign: 'center' }}>
@@ -365,7 +367,9 @@ const EnquiryPage: React.FC<{}> = () => {
             {activeStep === 0 && (
               <StepPhone 
                 phone={formData.phone}
+                purposeOfEnquiry={formData.purposeOfEnquiry}
                 onPhoneChange={handlePhoneChange}
+                onPurposeChange={(value) => handleFieldChange('purposeOfEnquiry', value)}
                 onVerificationChange={handlePhoneVerificationChange}
                 phoneVerified={phoneVerified}
               />
@@ -524,7 +528,7 @@ const EnquiryPage: React.FC<{}> = () => {
             Enquiry Reference: <strong>ENQ-2025-00123</strong>
           </Typography>
           <Typography variant="body1" style={{ marginTop: '24px' }}>
-            Thank you for Applying, We will get back to you shortly
+            Thank you for Applying, We will get back to you shortly.
           </Typography>
         </DialogContent>
         <DialogActions style={{ justifyContent: 'center', padding: '24px' }}>
