@@ -2,25 +2,20 @@ import React from 'react';
 import { 
   Paper, 
   Typography, 
-  Chip, 
   Divider,
   List,
   ListItem,
   ListItemText,
   ListItemIcon
 } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import PendingIcon from '@mui/icons-material/AccessTime';
 import PersonIcon from '@mui/icons-material/Person';
 import SchoolIcon from '@mui/icons-material/School';
-import PhoneIcon from '@mui/icons-material/Phone';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 
 interface SummaryCardProps {
   studentName: string;
   classApplying: string;
-  phoneVerified: boolean;
   academicSession: string;
   branch: string;
 }
@@ -28,7 +23,6 @@ interface SummaryCardProps {
 const SummaryCard: React.FC<SummaryCardProps> = ({ 
   studentName, 
   classApplying, 
-  phoneVerified, 
   academicSession,
   branch
 }) => {
@@ -91,27 +85,6 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
             primary="Class Applying" 
             secondary={classApplying || "Not selected"} 
             primaryTypographyProps={{ style: { fontWeight: 600 } }}
-          />
-        </ListItem>
-        
-        <ListItem style={{ padding: '8px 0' }}>
-          <ListItemIcon>
-            <PhoneIcon color="primary" />
-          </ListItemIcon>
-          <ListItemText 
-            primary="Phone Verification" 
-            primaryTypographyProps={{ style: { fontWeight: 600 } }}
-          />
-          <Chip 
-            label={phoneVerified ? "Verified ✅" : "Pending ⏳"} 
-            color={phoneVerified ? "primary" : "default"}
-            variant={phoneVerified ? "filled" : "outlined"}
-            icon={phoneVerified ? <CheckCircleIcon /> : <PendingIcon />}
-            style={{ 
-              height: '24px',
-              backgroundColor: phoneVerified ? '#9BE7C4' : '#FFD79A',
-              color: phoneVerified ? '#0F172A' : '#0F172A'
-            }}
           />
         </ListItem>
         

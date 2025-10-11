@@ -37,7 +37,6 @@ interface StepStudentProps {
   };
   errors: Record<string, string>;
   onChange: (field: string, value: string) => void;
-  phoneVerified: boolean;
   verifiedPhone: string;
 }
 
@@ -45,7 +44,6 @@ const StepStudent: React.FC<StepStudentProps> = ({
   formData, 
   errors, 
   onChange,
-  phoneVerified,
   verifiedPhone
 }) => {
   // Handle date of birth change
@@ -211,7 +209,7 @@ const StepStudent: React.FC<StepStudentProps> = ({
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label="Current/Previous School"
+              label="Current School"
               variant="outlined"
               value={formData.currentSchool}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('currentSchool', e.target.value)}
@@ -220,24 +218,24 @@ const StepStudent: React.FC<StepStudentProps> = ({
             />
           </Grid>
           
-          <Grid size={12}>
+          <Grid size={{ xs: 12 }}>
             <TextField
               fullWidth
-              label="Special Needs / Learning Support"
+              label="Any Special Needs or Medical Conditions"
               variant="outlined"
               multiline
               rows={3}
               value={formData.specialNeeds}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('specialNeeds', e.target.value)}
               error={!!errors.specialNeeds}
-              helperText={errors.specialNeeds || "Please provide details if your child has any special needs"}
+              helperText={errors.specialNeeds || "Please mention any special needs or medical conditions that we should be aware of"}
             />
           </Grid>
           
           {/* Parent Details Section */}
           <Grid size={12}>
             <Typography variant="subtitle1" gutterBottom style={{ fontWeight: 600, color: '#6EA8FE', marginTop: '16px' }}>
-              Parent / Guardian Information
+              Parent/Guardian Information
             </Typography>
             <Divider style={{ marginBottom: '16px' }} />
           </Grid>
@@ -245,7 +243,7 @@ const StepStudent: React.FC<StepStudentProps> = ({
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label="Full Name *"
+              label="Parent/Guardian Name *"
               variant="outlined"
               value={formData.parentName}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('parentName', e.target.value)}
@@ -256,7 +254,7 @@ const StepStudent: React.FC<StepStudentProps> = ({
           
           <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth variant="outlined" error={!!errors.relationship}>
-              <InputLabel>Relationship *</InputLabel>
+              <InputLabel>Relationship to Student *</InputLabel>
               <Select
                 value={formData.relationship}
                 onChange={(e: any) => onChange('relationship', e.target.value as string)}
@@ -276,44 +274,25 @@ const StepStudent: React.FC<StepStudentProps> = ({
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label="Mobile *"
+              label="Phone Number *"
               variant="outlined"
-              value={phoneVerified ? verifiedPhone : formData.parentPhone}
+              value={formData.parentPhone}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('parentPhone', e.target.value)}
-              disabled={phoneVerified}
               error={!!errors.parentPhone}
-              helperText={
-                phoneVerified 
-                  ? "Verified phone number (cannot be changed)" 
-                  : errors.parentPhone || "Enter the same number as verified or a different one"
-              }
+              helperText={errors.parentPhone}
             />
-            {phoneVerified && (
-              <FormHelperText>
-                <a 
-                  href="#" 
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onChange('parentPhone', '');
-                  }}
-                  style={{ textDecoration: 'underline', color: '#6EA8FE' }}
-                >
-                  Verify different number
-                </a>
-              </FormHelperText>
-            )}
           </Grid>
           
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField
               fullWidth
-              label="Email"
+              label="Email Address"
               type="email"
               variant="outlined"
               value={formData.parentEmail}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('parentEmail', e.target.value)}
               error={!!errors.parentEmail}
-              helperText={errors.parentEmail}
+              helperText={errors.parentEmail || "We'll use this to send important updates"}
             />
           </Grid>
           
@@ -341,12 +320,13 @@ const StepStudent: React.FC<StepStudentProps> = ({
             />
           </Grid>
           
-          <Grid size={12}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <FormControl fullWidth variant="outlined" error={!!errors.annualIncome}>
-              <InputLabel>Annual Income Range</InputLabel>
+              <InputLabel>Annual Income (Optional)</InputLabel>
               <Select
-                value={formData.annualIncome}
+                value={formData.annualIncome || ''}
                 onChange={(e: any) => onChange('annualIncome', e.target.value as string)}
+                displayEmpty
               >
                 <MenuItem value="">
                   <em>Prefer not to disclose</em>

@@ -103,8 +103,15 @@ export const studentParentSchema = yup.object().shape({
   
   parentPhone: yup
     .string()
-    .required('Parent phone number is required')
-    .matches(/^\+[1-9]\d{8,14}$/, 'Please enter a valid phone number (E.164 format)'),
+    .nullable()
+    .test('phone-validation', 'Please enter a valid phone number (E.164 format)', function(value) {
+      // If value is null/undefined/empty, pass validation
+      if (!value || value.trim() === '') {
+        return true;
+      }
+      // Otherwise, validate the E.164 format
+      return /^\+[1-9]\d{8,14}$/.test(value);
+    }),
   
   parentEmail: yup
     .string()
@@ -125,13 +132,21 @@ export const studentParentSchema = yup.object().shape({
   annualIncome: yup
     .string()
     .nullable()
-    .oneOf([
-      'Below ₹2 Lakhs', 
-      '₹2 Lakhs - ₹5 Lakhs', 
-      '₹5 Lakhs - ₹10 Lakhs', 
-      '₹10 Lakhs - ₹20 Lakhs', 
-      'Above ₹20 Lakhs'
-    ], 'Please select a valid income range'),
+    .test('income-validation', 'Please select a valid income range', function(value) {
+      // If value is null, undefined, or empty string, pass validation
+      if (value === null || value === undefined || value === '') {
+        return true;
+      }
+      // Otherwise, validate against the allowed values
+      const validValues = [
+        'Below ₹2 Lakhs', 
+        '₹2 Lakhs - ₹5 Lakhs', 
+        '₹5 Lakhs - ₹10 Lakhs', 
+        '₹10 Lakhs - ₹20 Lakhs', 
+        'Above ₹20 Lakhs'
+      ];
+      return validValues.includes(value);
+    }),
 });
 
 // Validation schema for Step 3 - Address & Preferences
@@ -211,13 +226,14 @@ export const addressPreferencesSchema = yup.object().shape({
 
 // Combined schema for the entire form
 export const admissionEnquirySchema = yup.object().shape({
-  // Step 1
-  phone: yup
+  // Step 1 fields (purpose of enquiry)
+  purposeOfEnquiry: yup
     .string()
-    .required('Phone number is required')
-    .matches(/^\+[1-9]\d{8,14}$/, 'Please enter a valid phone number (E.164 format)'),
-  
-  // Step 2
+    .required('Purpose of enquiry is required')
+    .min(10, 'Purpose of enquiry must be at least 10 characters')
+    .max(500, 'Purpose of enquiry must be at most 500 characters'),
+
+  // Step 2 fields
   firstName: yup
     .string()
     .required('First name is required')
@@ -241,7 +257,18 @@ export const admissionEnquirySchema = yup.object().shape({
   dateOfBirth: yup
     .date()
     .required('Date of birth is required')
-    .max(new Date(), 'Date of birth cannot be in the future'),
+    .max(new Date(), 'Date of birth cannot be in the future')
+    .test('age-check', 'Please check the age requirements for the selected class', function(value: Date | undefined) {
+      const { classApplying } = this.parent;
+      if (!value || !classApplying) return true;
+      
+      const age = Math.floor((new Date().getTime() - new Date(value).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
+      const ageRange = classAgeMap[classApplying];
+      
+      if (!ageRange) return true;
+      
+      return age >= ageRange.min && age <= ageRange.max;
+    }),
   
   gender: yup
     .string()
@@ -279,8 +306,15 @@ export const admissionEnquirySchema = yup.object().shape({
   
   parentPhone: yup
     .string()
-    .required('Parent phone number is required')
-    .matches(/^\+[1-9]\d{8,14}$/, 'Please enter a valid phone number (E.164 format)'),
+    .nullable()
+    .test('phone-validation', 'Please enter a valid phone number (E.164 format)', function(value) {
+      // If value is null/undefined/empty, pass validation
+      if (!value || value.trim() === '') {
+        return true;
+      }
+      // Otherwise, validate the E.164 format
+      return /^\+[1-9]\d{8,14}$/.test(value);
+    }),
   
   parentEmail: yup
     .string()
@@ -301,15 +335,23 @@ export const admissionEnquirySchema = yup.object().shape({
   annualIncome: yup
     .string()
     .nullable()
-    .oneOf([
-      'Below ₹2 Lakhs', 
-      '₹2 Lakhs - ₹5 Lakhs', 
-      '₹5 Lakhs - ₹10 Lakhs', 
-      '₹10 Lakhs - ₹20 Lakhs', 
-      'Above ₹20 Lakhs'
-    ], 'Please select a valid income range'),
+    .test('income-validation', 'Please select a valid income range', function(value) {
+      // If value is null, undefined, or empty string, pass validation
+      if (value === null || value === undefined || value === '') {
+        return true;
+      }
+      // Otherwise, validate against the allowed values
+      const validValues = [
+        'Below ₹2 Lakhs', 
+        '₹2 Lakhs - ₹5 Lakhs', 
+        '₹5 Lakhs - ₹10 Lakhs', 
+        '₹10 Lakhs - ₹20 Lakhs', 
+        'Above ₹20 Lakhs'
+      ];
+      return validValues.includes(value);
+    }),
   
-  // Step 3
+  // Step 3 fields
   addressLine: yup
     .string()
     .required('Address line is required')

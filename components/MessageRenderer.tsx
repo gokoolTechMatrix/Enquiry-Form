@@ -1,8 +1,17 @@
 'use client';
 
 import { useMemo, useEffect, useState } from 'react';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
+// Provide a fallback for katex in case it's not available
+let katex: any;
+try {
+  katex = require('katex');
+  require('katex/dist/katex.min.css');
+} catch (e) {
+  console.warn('KaTeX not available, using fallback');
+  katex = {
+    renderToString: (latex: string) => `<code>${latex}</code>`
+  };
+}
 
 interface MessageRendererProps {
   content: string;
@@ -28,12 +37,13 @@ export default function MessageRenderer({ content, isStreaming }: MessageRendere
   const [DOMPurify, setDOMPurify] = useState<any>(null);
 
   useEffect(() => {
-    // Load DOMPurify only on client side
+    // Load DOMPurify only on client side with fallback
     if (typeof window !== 'undefined') {
       import('dompurify').then((module) => {
         setDOMPurify(module.default || module);
       }).catch((error) => {
-        console.warn('Failed to load DOMPurify:', error);
+        console.warn('Failed to load DOMPurify, using basic sanitization:', error);
+        // We'll use basicSanitize as fallback when DOMPurify is not available
       });
     }
   }, []);
@@ -187,17 +197,23 @@ function processMessageContent(content: string): string {
   // Inline math: $...$ or \(...\)
   processedContent = processedContent.replace(/\$([^$]+)\$/g, (match, latex) => {
     try {
-      const rendered = katex.renderToString(latex.trim(), {
-        displayMode: false,
-        throwOnError: false,
-        strict: false,
-        trust: true,
-        macros: {
-          "\\vec": "\\mathbf{#1}",
-          "\\unit": "\\mathrm{#1}",
-        }
-      });
-      return rendered;
+      // Check if katex is available
+      if (katex && typeof katex.renderToString === 'function') {
+        const rendered = katex.renderToString(latex.trim(), {
+          displayMode: false,
+          throwOnError: false,
+          strict: false,
+          trust: true,
+          macros: {
+            "\\vec": "\\mathbf{#1}",
+            "\\unit": "\\mathrm{#1}",
+          }
+        });
+        return rendered;
+      } else {
+        // Fallback if katex is not available
+        return `<code class="latex-inline">${latex}</code>`;
+      }
     } catch (error) {
       console.warn('LaTeX rendering error:', error);
       return `<code class="latex-error">${latex}</code>`;
@@ -207,17 +223,23 @@ function processMessageContent(content: string): string {
   // Display math: $$...$$ or \[...\]
   processedContent = processedContent.replace(/\$\$([^$]+)\$\$/g, (match, latex) => {
     try {
-      const rendered = katex.renderToString(latex.trim(), {
-        displayMode: true,
-        throwOnError: false,
-        strict: false,
-        trust: true,
-        macros: {
-          "\\vec": "\\mathbf{#1}",
-          "\\unit": "\\mathrm{#1}",
-        }
-      });
-      return `<div class="math-display">${rendered}</div>`;
+      // Check if katex is available
+      if (katex && typeof katex.renderToString === 'function') {
+        const rendered = katex.renderToString(latex.trim(), {
+          displayMode: true,
+          throwOnError: false,
+          strict: false,
+          trust: true,
+          macros: {
+            "\\vec": "\\mathbf{#1}",
+            "\\unit": "\\mathrm{#1}",
+          }
+        });
+        return `<div class="math-display">${rendered}</div>`;
+      } else {
+        // Fallback if katex is not available
+        return `<div class="latex-display"><code>${latex}</code></div>`;
+      }
     } catch (error) {
       console.warn('LaTeX rendering error:', error);
       return `<div class="latex-error"><code>${latex}</code></div>`;
@@ -227,13 +249,19 @@ function processMessageContent(content: string): string {
   // Handle \[...\] display math
   processedContent = processedContent.replace(/\\\[([^\]]+)\\\]/g, (match, latex) => {
     try {
-      const rendered = katex.renderToString(latex.trim(), {
-        displayMode: true,
-        throwOnError: false,
-        strict: false,
-        trust: true
-      });
-      return `<div class="math-display">${rendered}</div>`;
+      // Check if katex is available
+      if (katex && typeof katex.renderToString === 'function') {
+        const rendered = katex.renderToString(latex.trim(), {
+          displayMode: true,
+          throwOnError: false,
+          strict: false,
+          trust: true
+        });
+        return `<div class="math-display">${rendered}</div>`;
+      } else {
+        // Fallback if katex is not available
+        return `<div class="latex-display"><code>${latex}</code></div>`;
+      }
     } catch (error) {
       console.warn('LaTeX rendering error:', error);
       return `<div class="latex-error"><code>${latex}</code></div>`;
@@ -243,13 +271,19 @@ function processMessageContent(content: string): string {
   // Handle \(...\) inline math
   processedContent = processedContent.replace(/\\\(([^)]+)\\\)/g, (match, latex) => {
     try {
-      const rendered = katex.renderToString(latex.trim(), {
-        displayMode: false,
-        throwOnError: false,
-        strict: false,
-        trust: true
-      });
-      return rendered;
+      // Check if katex is available
+      if (katex && typeof katex.renderToString === 'function') {
+        const rendered = katex.renderToString(latex.trim(), {
+          displayMode: false,
+          throwOnError: false,
+          strict: false,
+          trust: true
+        });
+        return rendered;
+      } else {
+        // Fallback if katex is not available
+        return `<code class="latex-inline">${latex}</code>`;
+      }
     } catch (error) {
       console.warn('LaTeX rendering error:', error);
       return `<code class="latex-error">${latex}</code>`;
