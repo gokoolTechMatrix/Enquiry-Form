@@ -325,51 +325,51 @@ const EnquiryPage: React.FC<{}> = () => {
   }
 
   return (
-    <Container maxWidth="lg" style={{ padding: '24px 0' }}>
+    <Container maxWidth="lg" style={{ padding: '12px 8px' }}>
       {/* Hero Section */}
       <Paper 
         style={{ 
-          padding: '32px', 
-          marginBottom: '32px',
+          padding: '16px', 
+          marginBottom: '16px',
           background: 'linear-gradient(135deg, #90CAF9, #E3F2FD)',
           position: 'relative',
           overflow: 'hidden',
-          borderRadius: '20px',
-          boxShadow: '0 6px 20px rgba(15,23,42,0.06)'
+          borderRadius: '12px',
+          boxShadow: '0 2px 8px rgba(15,23,42,0.06)'
         }}
       >
         <div style={{ 
           position: 'absolute', 
-          top: '-50px', 
-          right: '-50px', 
-          width: '200px', 
-          height: '200px', 
+          top: '-30px', 
+          right: '-30px', 
+          width: '120px', 
+          height: '120px', 
           background: 'radial-gradient(circle, rgba(163,216,255,0.3) 0%, rgba(163,216,255,0) 70%)',
           borderRadius: '50%' 
         }} />
         
-        <Grid container spacing={4} alignItems="center">
+        <Grid container spacing={2} alignItems="center">
           <Grid size={{ xs: 12, md: 8 }}>
-            <Typography variant="h4" gutterBottom style={{ fontWeight: 600 }}>
+            <Typography variant="h6" gutterBottom style={{ fontWeight: 600, fontSize: '1.25rem' }}>
               Admission Enquiry
             </Typography>
-            <Typography variant="subtitle1" color="textSecondary">
+            <Typography variant="subtitle2" color="textSecondary" style={{ fontSize: '0.875rem' }}>
               Fill in your basic details
             </Typography>
           </Grid>
           <Grid size={{ xs: 12, md: 4 }} style={{ textAlign: 'center' }}>
             <div style={{ 
-              width: '120px', 
-              height: '120px', 
+              width: '80px', 
+              height: '80px', 
               background: 'linear-gradient(135deg, #6EA8FE33, #F7B2D933)',
               borderRadius: '50%',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto',
-              boxShadow: '0 6px 20px rgba(15,23,42,0.06)'
+              boxShadow: '0 2px 8px rgba(15,23,42,0.06)'
             }}>
-              <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 12C14.7614 12 17 9.76142 17 7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7C7 9.76142 9.23858 12 12 12Z" stroke="#6EA8FE" strokeWidth="2"/>
                 <path d="M20.59 22C20.59 18.13 16.74 15 12 15C7.26 15 3.41 18.13 3.41 22" stroke="#6EA8FE" strokeWidth="2" strokeLinecap="round"/>
                 <path d="M16 7H18" stroke="#6EA8FE" strokeWidth="2" strokeLinecap="round"/>
@@ -381,45 +381,53 @@ const EnquiryPage: React.FC<{}> = () => {
         </Grid>
       </Paper>
 
-      <Grid container spacing={4}>
+      <Grid container spacing={2}>
         {/* Form Section */}
         <Grid size={{ xs: 12, md: 8 }}>
-          <Stepper activeStep={activeStep} alternativeLabel style={{ marginBottom: '24px' }}>
+          <Stepper activeStep={activeStep} alternativeLabel style={{ marginBottom: '16px' }}>
             {steps.map((label) => (
               <Step key={label}>
-                <StepLabel>{label}</StepLabel>
+                <StepLabel 
+                  style={{ 
+                    fontSize: '0.75rem',
+                    flexDirection: 'column',
+                    alignItems: 'center'
+                  }}
+                >
+                  <span style={{ fontSize: '0.75rem' }}>{label}</span>
+                </StepLabel>
               </Step>
             ))}
           </Stepper>
 
-          <div style={{ marginTop: '24px' }}>
+          <div style={{ marginTop: '16px' }}>
             {activeStep === 0 && (
               <div style={{ 
-                padding: '20px',
-                borderRadius: '16px',
-                marginBottom: '24px'
+                padding: '16px',
+                borderRadius: '12px',
+                marginBottom: '16px'
               }}>
                 <div style={{ 
                   display: 'flex', 
                   alignItems: 'center', 
-                  marginBottom: '16px' 
+                  marginBottom: '12px' 
                 }}>
                   <div style={{ 
-                    width: '40px', 
-                    height: '40px', 
+                    width: '32px', 
+                    height: '32px', 
                     borderRadius: '50%', 
                     background: 'linear-gradient(135deg, #6EA8FE33, #F7B2D933)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    marginRight: '12px'
+                    marginRight: '8px'
                   }}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM12 8C14.21 8 16 9.79 16 12V16C16 17.1 15.1 18 14 18H10C8.9 18 8 17.1 8 16V12C8 9.79 9.79 8 12 8ZM18 12V16C18 18.21 16.21 20 14 20H10C7.79 20 6 18.21 6 16V12C6 8.69 8.69 6 12 6C15.31 6 18 8.69 18 12Z" fill="#6EA8FE"/>
                       <path d="M20 12C20 16.42 16.42 20 12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12Z" stroke="#6EA8FE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                     </svg>
                   </div>
-                  <Typography variant="h6" gutterBottom style={{ fontWeight: 600, color: '#000000' }}>
+                  <Typography variant="h6" gutterBottom style={{ fontWeight: 600, color: '#000000', fontSize: '1.1rem' }}>
                     Purpose of Enquiry
                   </Typography>
                 </div>
@@ -434,6 +442,8 @@ const EnquiryPage: React.FC<{}> = () => {
                   placeholder="e.g., Seeking admission for my child in Grade 5, Interested in scholarship opportunities, etc."
                   error={!!errors.purposeOfEnquiry}
                   helperText={errors.purposeOfEnquiry || 'Please describe your purpose for this enquiry'}
+                  InputProps={{ style: { fontSize: '0.875rem' } }}
+                  InputLabelProps={{ style: { fontSize: '0.875rem' } }}
                 />
               </div>
             )}
@@ -490,19 +500,22 @@ const EnquiryPage: React.FC<{}> = () => {
           <div style={{ 
             display: 'flex', 
             justifyContent: 'space-between', 
-            marginTop: '24px',
-            padding: '16px 0',
+            marginTop: '16px',
+            padding: '12px 0',
             position: 'sticky',
             bottom: 0,
             backgroundColor: 'white',
-            zIndex: 100
+            zIndex: 100,
+            flexWrap: 'wrap',
+            gap: '8px'
           }}>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
               <Button
                 onClick={handleContinueLater}
                 variant="outlined"
                 color="primary"
-                style={{ marginRight: '16px' }}
+                size="small"
+                style={{ fontSize: '0.75rem', padding: '4px 8px' }}
               >
                 Continue Later
               </Button>
@@ -513,19 +526,21 @@ const EnquiryPage: React.FC<{}> = () => {
                   style={{ 
                     backgroundColor: '#9BE7C4', 
                     color: '#0F172A',
-                    height: '24px'
+                    height: '20px',
+                    fontSize: '0.7rem'
                   }} 
                 />
               )}
             </div>
 
-            <div>
+            <div style={{ display: 'flex', gap: '6px' }}>
               <Button
                 disabled={activeStep === 0}
                 onClick={handleBack}
                 variant="outlined"
                 color="primary"
-                style={{ marginRight: '16px' }}
+                size="small"
+                style={{ fontSize: '0.75rem', padding: '4px 8px' }}
               >
                 Back
               </Button>
@@ -535,9 +550,14 @@ const EnquiryPage: React.FC<{}> = () => {
                 color="primary"
                 onClick={handleNext}
                 disabled={loading}
-                style={{ minWidth: '120px' }}
+                size="small"
+                style={{ 
+                  minWidth: '80px',
+                  fontSize: '0.75rem',
+                  padding: '4px 8px'
+                }}
               >
-                {loading ? <CircularProgress size={24} style={{ color: 'white' }} /> : (activeStep === steps.length - 1 ? 'Submit' : 'Continue')}
+                {loading ? <CircularProgress size={16} style={{ color: 'white' }} /> : (activeStep === steps.length - 1 ? 'Submit' : 'Continue')}
               </Button>
             </div>
           </div>
@@ -563,29 +583,30 @@ const EnquiryPage: React.FC<{}> = () => {
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle style={{ textAlign: 'center', padding: '32px 24px 16px' }}>
-          <CheckCircleOutlineIcon style={{ fontSize: '64px', color: '#4caf50', marginBottom: '16px' }} />
-          <Typography variant="h4" component="div">
+        <DialogTitle style={{ textAlign: 'center', padding: '20px 16px 12px' }}>
+          <CheckCircleOutlineIcon style={{ fontSize: '40px', color: '#4caf50', marginBottom: '12px' }} />
+          <Typography variant="h5" component="div" style={{ fontSize: '1.5rem' }}>
             Thank You!
           </Typography>
         </DialogTitle>
-        <DialogContent style={{ textAlign: 'center', padding: '16px 24px' }}>
-          <Typography variant="h6" gutterBottom>
+        <DialogContent style={{ textAlign: 'center', padding: '12px 16px' }}>
+          <Typography variant="h6" gutterBottom style={{ fontSize: '1.1rem' }}>
             Your enquiry was received successfully
           </Typography>
-          <Typography variant="body1" color="textSecondary" gutterBottom>
+          <Typography variant="body2" color="textSecondary" gutterBottom style={{ fontSize: '0.875rem' }}>
             Enquiry Reference: <strong>{enquiryReference}</strong>
           </Typography>
-          <Typography variant="body1" style={{ marginTop: '24px' }}>
+          <Typography variant="body2" style={{ marginTop: '12px', fontSize: '0.875rem' }}>
             Thank you for applying, {getStudentName()}. We will get back to you shortly.
           </Typography>
         </DialogContent>
-        <DialogActions style={{ justifyContent: 'center', padding: '24px' }}>
+        <DialogActions style={{ justifyContent: 'center', padding: '12px' }}>
           <Button
             onClick={() => setSuccessDialogOpen(false)}
             variant="contained"
             color="primary"
-            size="large"
+            size="small"
+            style={{ fontSize: '0.875rem', padding: '6px 16px' }}
           >
             Close
           </Button>

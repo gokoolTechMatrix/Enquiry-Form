@@ -103,7 +103,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', marginTop: '16px' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
       {otp.map((digit, index) => (
         <TextField
           key={index}
@@ -118,15 +118,16 @@ const OtpInput: React.FC<OtpInputProps> = ({
             maxLength: 1,
             style: { 
               textAlign: 'center', 
-              fontSize: '1.5rem',
-              width: '3rem',
-              height: '3rem',
-              padding: '0.5rem'
+              fontSize: '1.25rem',
+              width: '2.5rem',
+              height: '2.5rem',
+              padding: '0.25rem'
             }
           }}
           style={{ 
             width: 'auto'
           }}
+          size="small"
         />
       ))}
     </div>

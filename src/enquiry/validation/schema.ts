@@ -46,7 +46,7 @@ export const studentParentSchema = yup.object().shape({
   lastName: yup
     .string()
     .required('Last name is required')
-    .min(2, 'Last name must be at least 2 characters')
+    .min(1, 'Last name must be at least 1 character')
     .max(60, 'Last name must be at most 60 characters')
     .matches(/^[a-zA-Z\s\-']+$/, 'Last name can only contain letters, spaces, hyphens, and apostrophes'),
   
@@ -104,7 +104,7 @@ export const studentParentSchema = yup.object().shape({
   parentPhone: yup
     .string()
     .nullable()
-    .test('phone-validation', 'Please enter a valid phone number (E.164 format)', function(value) {
+    .test('phone-validation', 'Please enter a valid phone number (Ex. +91XXXXXXXXXX)', function(value) {
       // If value is null/undefined/empty, pass validation
       if (!value || value.trim() === '') {
         return true;
@@ -250,7 +250,7 @@ export const admissionEnquirySchema = yup.object().shape({
   lastName: yup
     .string()
     .required('Last name is required')
-    .min(2, 'Last name must be at least 2 characters')
+    .min(1, 'Last name must be at least 1 character')
     .max(60, 'Last name must be at most 60 characters')
     .matches(/^[a-zA-Z\s\-']+$/, 'Last name can only contain letters, spaces, hyphens, and apostrophes'),
   
@@ -307,7 +307,7 @@ export const admissionEnquirySchema = yup.object().shape({
   parentPhone: yup
     .string()
     .nullable()
-    .test('phone-validation', 'Please enter a valid phone number (E.164 format)', function(value) {
+    .test('phone-validation', 'Please enter a valid phone number (Ex. +91XXXXXXXXXX)', function(value) {
       // If value is null/undefined/empty, pass validation
       if (!value || value.trim() === '') {
         return true;
