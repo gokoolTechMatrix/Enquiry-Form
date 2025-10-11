@@ -15,7 +15,7 @@ import {
   MenuItem, 
   FormHelperText
 } from '@mui/material';
-import { mockOtpService, type OtpRequestResponse, type OtpVerifyResponse } from '../services/mockOtp';
+import { firebaseOtpService } from '../services/firebaseOtp';
 import OtpInput from './OtpInput';
 
 interface StepPhoneProps {
@@ -60,6 +60,13 @@ const StepPhone: React.FC<StepPhoneProps> = ({
   const [otpSent, setOtpSent] = useState(false);
   const [verificationError, setVerificationError] = useState('');
   const [otpError, setOtpError] = useState('');
+  const [isClient, setIsClient] = useState(false);
+
+  // Initialize component
+  useEffect(() => {
+    // Set isClient to true to indicate we're on the client-side
+    setIsClient(true);
+  }, []);
 
   // Update phone when countryCode or phoneNumber changes
   useEffect(() => {
@@ -75,15 +82,19 @@ const StepPhone: React.FC<StepPhoneProps> = ({
 
   // Handle cooldown timer
   useEffect(() => {
+    if (!isClient) return; // Only run on client side
+    
     let timer: NodeJS.Timeout;
     if (cooldown > 0) {
       timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
     }
     return () => clearTimeout(timer);
-  }, [cooldown]);
+  }, [cooldown, isClient]);
 
   // Request OTP
   const handleRequestOtp = async () => {
+    if (!isClient) return; // Only run on client side
+    
     if (!phoneNumber) {
       setVerificationError('Please enter a phone number');
       return;
@@ -94,20 +105,31 @@ const StepPhone: React.FC<StepPhoneProps> = ({
       return;
     }
 
+    // Validate E.164 format
+    const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+    if (!fullPhoneNumber.match(/^\+[1-9]\d{1,14}$/)) {
+      setVerificationError('Please enter a valid phone number in E.164 format');
+      return;
+    }
+
     setLoading(true);
     setVerificationError('');
     
     try {
-      const response: OtpRequestResponse = await mockOtpService.requestOtp(`${countryCode}${phoneNumber}`);
+      console.log('Requesting OTP for phone:', fullPhoneNumber);
+      const response: { success: boolean; message: string; cooldownSec?: number } = 
+        await firebaseOtpService.requestOtp(fullPhoneNumber);
+      console.log('OTP request response:', response);
       
       if (response.success) {
         setOtpSent(true);
-        setCooldown(response.cooldownSec);
+        setCooldown(response.cooldownSec || 60);
         setVerificationError('');
       } else {
         setVerificationError(response.message);
       }
     } catch (_error) {
+      console.error('Unexpected error in handleRequestOtp:', _error);
       setVerificationError('Failed to send OTP. Please try again.');
     } finally {
       setLoading(false);
@@ -116,13 +138,16 @@ const StepPhone: React.FC<StepPhoneProps> = ({
 
   // Verify OTP
   const handleVerifyOtp = async (code: string) => {
+    if (!isClient) return; // Only run on client side
+    
     if (code.length !== 6) return;
     
     setLoading(true);
     setOtpError('');
     
     try {
-      const response: OtpVerifyResponse = await mockOtpService.verifyOtp(`${countryCode}${phoneNumber}`, code);
+      const response: { status: 'success' | 'invalid' | 'expired' | 'locked'; message: string } = 
+        await firebaseOtpService.verifyOtp(code);
       
       if (response.status === 'success') {
         onVerificationChange(true);
@@ -140,6 +165,8 @@ const StepPhone: React.FC<StepPhoneProps> = ({
 
   // Handle phone number change
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isClient) return; // Only run on client side
+    
     const value = e.target.value.replace(/\D/g, ''); // Only allow digits
     setPhoneNumber(value);
     setVerificationError('');
@@ -234,7 +261,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                   <Select
                     value={countryCode}
                     onChange={(e: SelectChangeEvent<string>) => setCountryCode(e.target.value as string)}
-                    disabled={loading}
+                    disabled={loading || !isClient}
                   >
                     <MenuItem value="+91">🇮🇳 +91 (India)</MenuItem>
                     <MenuItem value="+1">🇺🇸 +1 (USA)</MenuItem>
@@ -252,7 +279,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                   variant="outlined"
                   value={phoneNumber}
                   onChange={handlePhoneChange}
-                  disabled={loading}
+                  disabled={loading || !isClient}
                   error={!!verificationError}
                   helperText={verificationError || 'Enter your mobile number'}
                   inputProps={{ maxLength: 15 }}
@@ -265,7 +292,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                 variant="contained"
                 color="primary"
                 onClick={handleRequestOtp}
-                disabled={loading || cooldown > 0 || !phoneNumber}
+                disabled={loading || cooldown > 0 || !phoneNumber || !isClient}
                 style={{ 
                   marginRight: '16px',
                   borderRadius: '16px',
@@ -281,7 +308,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                 )}
               </Button>
               
-              {otpSent && (
+              {otpSent && isClient && (
                 <Chip 
                   label="OTP Sent" 
                   color="primary" 
@@ -294,7 +321,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
               )}
             </div>
             
-            {otpSent && (
+            {otpSent && isClient && (
               <div style={{ marginTop: '24px' }}>
                 <Typography variant="subtitle1" gutterBottom style={{ fontWeight: 600 }}>
                   Enter OTP
@@ -304,7 +331,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                   length={6}
                   onChange={setOtp}
                   onComplete={handleVerifyOtp}
-                  disabled={loading}
+                  disabled={loading || !isClient}
                 />
                 
                 {otpError && (
@@ -318,7 +345,7 @@ const StepPhone: React.FC<StepPhoneProps> = ({
                     variant="outlined"
                     color="primary"
                     onClick={handleRequestOtp}
-                    disabled={loading || cooldown > 0}
+                    disabled={loading || cooldown > 0 || !isClient}
                     style={{ 
                       borderRadius: '16px',
                       fontWeight: 600

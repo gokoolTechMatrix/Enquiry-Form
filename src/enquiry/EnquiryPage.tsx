@@ -22,6 +22,7 @@ import StepStudent from './components/StepStudent';
 import StepAddress from './components/StepAddress';
 import SummaryCard from './components/SummaryCard';
 import { admissionEnquirySchema } from './validation/schema';
+import { db } from '../../components/firebase'; // Import Firestore
 
 // Define form data interface
 interface FormData {
@@ -109,37 +110,43 @@ const EnquiryPage: React.FC<{}> = () => {
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const [draftSaved, setDraftSaved] = useState(false);
 
-  // Load draft from localStorage on mount
+  // Load draft from localStorage on mount (client-side only)
   useEffect(() => {
-    const savedDraft = localStorage.getItem('admissionEnquiryDraft');
-    if (savedDraft) {
-      try {
-        const draft = JSON.parse(savedDraft);
-        setFormData(draft.formData);
-        setActiveStep(draft.step);
-        setPhoneVerified(draft.phoneVerified);
-        setDraftSaved(true);
-      } catch (e) {
-        console.error('Failed to load draft', e);
+    // Check if we're running on the client-side
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const savedDraft = localStorage.getItem('admissionEnquiryDraft');
+      if (savedDraft) {
+        try {
+          const draft = JSON.parse(savedDraft);
+          setFormData(draft.formData);
+          setActiveStep(draft.step);
+          setPhoneVerified(draft.phoneVerified);
+          setDraftSaved(true);
+        } catch (e) {
+          console.error('Failed to load draft', e);
+        }
       }
     }
   }, []);
 
-  // Auto-save draft to localStorage
+  // Auto-save draft to localStorage (client-side only)
   useEffect(() => {
-    const saveDraft = () => {
-      const draft = {
-        formData,
-        step: activeStep,
-        phoneVerified,
-        timestamp: new Date().toISOString()
+    // Check if we're running on the client-side
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const saveDraft = () => {
+        const draft = {
+          formData,
+          step: activeStep,
+          phoneVerified,
+          timestamp: new Date().toISOString()
+        };
+        localStorage.setItem('admissionEnquiryDraft', JSON.stringify(draft));
+        setDraftSaved(true);
       };
-      localStorage.setItem('admissionEnquiryDraft', JSON.stringify(draft));
-      setDraftSaved(true);
-    };
 
-    const timer = setTimeout(saveDraft, 2000);
-    return () => clearTimeout(timer);
+      const timer = setTimeout(saveDraft, 2000);
+      return () => clearTimeout(timer);
+    }
   }, [formData, activeStep, phoneVerified]);
 
   // Handle phone verification change
@@ -250,6 +257,15 @@ const EnquiryPage: React.FC<{}> = () => {
       // Validate the entire form
       await admissionEnquirySchema.validate(formData, { abortEarly: false });
       
+      // Save to Firebase Firestore
+      const enquiryData = {
+        ...formData,
+        submittedAt: new Date(),
+        status: 'pending'
+      };
+      
+      await db.collection('enquiry_form').add(enquiryData);
+      
       // Show success dialog
       setSuccessDialogOpen(true);
       
@@ -262,25 +278,31 @@ const EnquiryPage: React.FC<{}> = () => {
         error.inner.forEach((err: any) => {
           newErrors[err.path] = err.message;
         });
+      } else {
+        // Handle Firebase errors
+        console.error('Submission error:', error);
+        alert('Failed to submit enquiry. Please try again.');
       }
       setErrors(newErrors);
-      console.error('Submission error:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  // Handle draft save
+  // Handle draft save (client-side only)
   const handleSaveDraft = () => {
-    const draft = {
-      formData,
-      step: activeStep,
-      phoneVerified,
-      timestamp: new Date().toISOString()
-    };
-    localStorage.setItem('admissionEnquiryDraft', JSON.stringify(draft));
-    setDraftSaved(true);
-    alert('Draft saved successfully!');
+    // Check if we're running on the client-side
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const draft = {
+        formData,
+        step: activeStep,
+        phoneVerified,
+        timestamp: new Date().toISOString()
+      };
+      localStorage.setItem('admissionEnquiryDraft', JSON.stringify(draft));
+      setDraftSaved(true);
+      alert('Draft saved successfully!');
+    }
   };
 
   // Handle continue later
@@ -288,6 +310,9 @@ const EnquiryPage: React.FC<{}> = () => {
     handleSaveDraft();
     alert('You can continue later by refreshing the page. Your draft has been saved.');
   };
+
+  // Check if we're running on the client-side
+  const isClient = typeof window !== 'undefined';
 
   // Get student full name
   const getStudentName = () => {
@@ -444,7 +469,7 @@ const EnquiryPage: React.FC<{}> = () => {
               >
                 Continue Later
               </Button>
-              {draftSaved && (
+              {isClient && draftSaved && (
                 <Chip 
                   label="Draft saved" 
                   size="small" 
