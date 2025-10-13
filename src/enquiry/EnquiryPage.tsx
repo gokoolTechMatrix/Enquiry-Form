@@ -253,7 +253,7 @@ const EnquiryPage: React.FC<{}> = () => {
       const enquiryData = {
         ...formData,
         submittedAt: new Date(),
-        status: 'pending',
+        status: 'received',
         schoolId: doc(db, '/school/hicas_cbe') // Add schoolId as a reference
       };
       
@@ -264,6 +264,13 @@ const EnquiryPage: React.FC<{}> = () => {
       
       // Show success dialog
       setSuccessDialogOpen(true);
+
+      // Reset form after successful submission
+      setFormData(initialFormData);
+      setActiveStep(0);
+      setErrors({});
+      setEnquiryReference('');
+      setDraftSaved(false);
       
       // Clear draft
       if (typeof window !== 'undefined' && window.localStorage) {
