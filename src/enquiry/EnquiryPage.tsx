@@ -23,6 +23,7 @@ import StepAddress from './components/StepAddress';
 import SummaryCard from './components/SummaryCard';
 import { admissionEnquirySchema } from './validation/schema';
 import { db } from '../../components/firebase'; // Import Firestore
+import { doc } from 'firebase/firestore';
 
 // Define form data interface
 interface FormData {
@@ -252,7 +253,8 @@ const EnquiryPage: React.FC<{}> = () => {
       const enquiryData = {
         ...formData,
         submittedAt: new Date(),
-        status: 'pending'
+        status: 'pending',
+        schoolId: doc(db, '/school/hicas_cbe') // Add schoolId as a reference
       };
       
       console.log('Saving to Firestore:', enquiryData);
